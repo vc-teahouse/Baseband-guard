@@ -179,68 +179,68 @@ out_put_disk:
 #ifndef CONFIG_BBG_BLOCK_USB
 static bool bbg_disk_has_usb_ancestor(struct gendisk *disk)
 {
-    struct device *dev;
+	struct device *dev;
 
-    if (!disk)
-        return false;
+	if (!disk)
+		return false;
 
-    for (dev = disk_to_dev(disk); dev; dev = dev->parent) {
-        if (dev->bus && dev->bus->name &&
-            !strcmp(dev->bus->name, "usb"))
-            return true;
-    }
+	for (dev = disk_to_dev(disk); dev; dev = dev->parent) {
+		if (dev->bus && dev->bus->name &&
+			!strcmp(dev->bus->name, "usb"))
+			return true;
+	}
 
-    return false;
+	return false;
 }
 
 bool is_usb_block_device(dev_t dev)
 {
-    bool usb;
+	bool usb;
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0) || \
-    defined(BBG_COMPAT_HAS_BLOCK_DEVICE_API)
-    struct block_device *bdev;
+	defined(BBG_COMPAT_HAS_BLOCK_DEVICE_API)
+	struct block_device *bdev;
 
-    if (!dev)
-        return false;
+	if (!dev)
+		return false;
 
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 15, 0)
-    bdev = blkdev_get_no_open(dev);
+	bdev = blkdev_get_no_open(dev);
 #else
-    bdev = blkdev_get_no_open(dev, false);
+	bdev = blkdev_get_no_open(dev, false);
 #endif
 
-    if (IS_ERR_OR_NULL(bdev))
-        return false;
+	if (IS_ERR_OR_NULL(bdev))
+		return false;
 
-    usb = bbg_disk_has_usb_ancestor(bdev->bd_disk);
-    blkdev_put_no_open(bdev);
+	usb = bbg_disk_has_usb_ancestor(bdev->bd_disk);
+	blkdev_put_no_open(bdev);
 
 #else
-    struct gendisk *disk;
-    int partno = 0;
+	struct gendisk *disk;
+	int partno = 0;
 
-    if (!dev)
-        return false;
+	if (!dev)
+		return false;
 
-    disk = get_gendisk(dev, &partno);
-    if (!disk)
-        return false;
+	disk = get_gendisk(dev, &partno);
+	if (!disk)
+		return false;
 
-    usb = bbg_disk_has_usb_ancestor(disk);
+	usb = bbg_disk_has_usb_ancestor(disk);
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 16, 0)
-    put_disk_and_module(disk);
+	put_disk_and_module(disk);
 #else
-    {
-        struct module *owner = disk->fops->owner;
+	{
+		struct module *owner = disk->fops->owner;
 
-        put_disk(disk);
-        module_put(owner);
-    }
+		put_disk(disk);
+		module_put(owner);
+	}
 #endif
 #endif
 
-    return usb;
+	return usb;
 }
 #endif
