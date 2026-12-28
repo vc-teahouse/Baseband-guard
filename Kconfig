@@ -39,4 +39,14 @@ config BBG_BLOCK_RECOVERY
           bootloader mode).
           If unsure, leave this n.
 
+config BBG_BLOCK_USB
+	bool "Enable Baseband Protection for USB devices"
+	depends on BBG
+	default n
+	help
+	  Enable protection for raw writes to USB devices
+	  (e.g. USB flash drives). This causes failures if
+	  you want to format or repartition your drive with
+	  tools such as fdisk/mkfs.
+	  If unsure, leave this n.
 endmenu

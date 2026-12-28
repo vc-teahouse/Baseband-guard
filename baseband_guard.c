@@ -54,6 +54,10 @@ static bool is_zram_device(dev_t dev)
 static bool reverse_allow_match_and_cache(dev_t cur)
 {
 	if (!cur) return false;
+#ifndef CONFIG_BBG_BLOCK_USB
+	if (is_usb_block_device(cur))
+		return true;
+#endif
 	if (is_zram_device(cur)) {
 		allow_add(cur);
 		return true;
